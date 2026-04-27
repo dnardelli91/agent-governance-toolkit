@@ -1,0 +1,27 @@
+name: cost-controls
+version: 1.0.0
+description: Prevent runaway costs from autonomous agents
+rules:
+  - id: max-single-api-call
+    description: Block API calls exceeding $10 single request
+    condition: >
+      action === 'api_call' &&
+      params.estimatedCost > 10
+    action: deny
+    message: "API call estimated cost exceeds $10 limit"
+
+  - id: daily-budget-cap
+    description: Warn when daily budget reaches 80%
+    condition: >
+      action === 'api_call' &&
+      getDailySpend() > getDailyBudget() * 0.8
+    action: warn
+    message: "Daily API budget 80% consumed"
+
+  - id: no-fine-tuning
+    description: Block fine-tuning operations (high cost)
+    condition: >
+      action === 'fine_tune' ||
+      action === 'train_model'
+    action: deny
+    message: "Fine-tuning operations are not permitted"

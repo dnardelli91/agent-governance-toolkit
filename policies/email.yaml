@@ -1,0 +1,28 @@
+name: email-restrictions
+version: 1.0.0
+description: Controls for email-sending agents
+rules:
+  - id: no-bulk-external
+    description: Block bulk emails to external domains
+    condition: >
+      action === 'send_email' &&
+      params批量 === true &&
+      !isInternalDomain(params.to)
+    action: deny
+    message: "Bulk external emails are not permitted"
+
+  - id: approved-domains-only
+    description: Restrict emails to approved domains
+    condition: >
+      action === 'send_email' &&
+      !isApprovedDomain(params.to)
+    action: warn
+    message: "Email to non-approved domain"
+
+  - id: no-bcc
+    description: Block BCC usage (privacy)
+    condition: >
+      action === 'send_email' &&
+      params.bcc !== undefined
+    action: deny
+    message: "BCC is not permitted"
